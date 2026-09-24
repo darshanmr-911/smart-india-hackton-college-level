@@ -1,12 +1,9 @@
-
-
-Stride ui v2 · HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Stride — Age-Specific Sports & Fitness</title>
+<title>Stride (Copy)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
@@ -247,6 +244,19 @@ input[readonly]{background:var(--sand)}
 .camera-box{background:var(--ink);color:var(--paper);border-radius:6px;padding:28px;text-align:center;margin-top:14px}
 .camera-box .camera-icon{font-size:52px;display:block;margin-bottom:8px}
 .streak-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:4px;margin-top:14px}
+.streak-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.day-cell{aspect-ratio:1;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:.72rem;font-weight:700;background:var(--sand);cursor:pointer;transition:transform .1s ease}
+.day-cell:hover{transform:translateY(-2px)}
+.day-cell.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+.day-cell.selected{outline:3px solid var(--orange);outline-offset:1px}
+@media(max-width:700px){.streak-grid{grid-template-columns:repeat(6,1fr)}}
+
+/* ---------- TIME-OF-DAY SPORTS ---------- */
+.time-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.time-tab{border:var(--line);padding:9px 15px;border-radius:999px;font-weight:700;background:var(--sand);display:flex;align-items:center;gap:6px}
+.time-tab.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+.time-tab .tt-range{font-weight:600;font-size:.72rem;opacity:.75}
+.time-now-badge{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-size:.75rem;font-weight:700;margin-left:8px}
  
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes popIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
@@ -343,7 +353,16 @@ section{animation:rise .3s ease both}
   </div>
 
   <div class="section" style="margin-top:24px">
-    <div class="section-title"><h2>Choose your category</h2><span class="muted">7 paths · 2 available now</span></div>
+    <div class="section-title">
+      <h2>Sports for right now <span class="time-now-badge" id="timeNowBadge">⏱️ Now</span></h2>
+      <span class="muted" id="timeRangeLabel"></span>
+    </div>
+    <div class="time-tabs" id="timeTabs"></div>
+    <div class="cards" id="timeSportsGrid"></div>
+  </div>
+
+  <div class="section" style="margin-top:24px">
+    <div class="section-title"><h2>Choose your category</h2><span class="muted">7 paths · all available now</span></div>
     <div class="age-grid" id="homeCategoryGrid"></div>
   </div>
  
@@ -415,7 +434,7 @@ section{animation:rise .3s ease both}
     <button class="btn btn-orange" onclick="openProfileModal()">Set my age</button>
   </div>
  
-  <p class="muted category-intro">Select a category to open its programme. Adults and maternal wellness are ready now; the remaining paths are staged for the next release.</p>
+  <p class="muted category-intro">Select a category to open its programme — all seven paths are live.</p>
  
   <div class="age-grid" id="ageCategoryGrid"></div>
   <div id="agePreview"></div>
@@ -661,38 +680,38 @@ const AGE_GROUPS_DEFINITIONS = [
   {
     key: "kids", title: "👦 Kids", ageRange: "Ages 4–11", sampleAge: 10,
     dashTitle: "🌟 Kids Active", dashEmoji: "🎈", focus: "Play · Coordination · Balance",
-    levels: ["Open", "Beginner"], sports: ["Fun Running", "Basic Badminton", "Swimming", "Kids Yoga"]
+    levels: ["Open", "Beginner"], sports: ["Fun Running", "Basic Badminton", "Swimming", "Kids Yoga", "Simple Ball Games", "Fun Fitness Games", "Kids Cycling"]
   },
   {
     key: "youngsters", title: "🧒 Youngsters", ageRange: "Ages 12–25", sampleAge: 16,
     dashTitle: "🚀 Youngster Performance", dashEmoji: "⚽", focus: "Skills · Fitness · Team play",
-    levels: ["Beginner", "Intermediate"], sports: ["Cricket", "Football", "Badminton", "Running", "Yoga"]
+    levels: ["Beginner", "Intermediate"], sports: ["Cricket", "Football", "Badminton", "Running", "Yoga", "Basketball", "Cycling", "Athletics"]
   },
   {
     key: "adults", title: "🧑 Adults", ageRange: "Ages 18–59", sampleAge: 22,
     dashTitle: "🔥 Adult Performance Hub", dashEmoji: "🏆", focus: "Sports · Gym · Yoga · Community",
     levels: ["Open", "Beginner", "Intermediate", "Advanced"],
-    sports: ["Cricket", "Football", "Running", "Gym / Strength Training", "Yoga"]
+    sports: ["Cricket", "Football", "Running", "Gym / Strength Training", "Yoga", "Badminton", "Basketball", "Cycling", "Swimming", "HIIT"]
   },
   {
     key: "senior-adults", title: "👨 Senior Adults", ageRange: "Ages 45–64", sampleAge: 52,
     dashTitle: "🌿 Sustainable Fitness", dashEmoji: "🚶", focus: "Mobility · Strength · Endurance",
-    levels: ["Open", "Beginner"], sports: ["Walking", "Swimming", "Yoga", "Light Strength Training"]
+    levels: ["Open", "Beginner"], sports: ["Walking", "Swimming", "Yoga", "Light Strength Training", "Recreational Cricket", "Light Cycling", "Badminton"]
   },
   {
     key: "senior-citizens", title: "👴 Senior Citizens", ageRange: "Ages 65+", sampleAge: 70,
     dashTitle: "🌱 Active Living", dashEmoji: "🌱", focus: "Balance · Flexibility · Social movement",
-    levels: ["Open", "Beginner"], sports: ["Walking", "Gentle Yoga", "Balance Exercises", "Breathing Exercises"]
+    levels: ["Open", "Beginner"], sports: ["Walking", "Gentle Yoga", "Balance Exercises", "Breathing Exercises", "Stretching", "Mobility Exercises", "Swimming"]
   },
   {
     key: "pregnant", title: "🤰 Maternal Wellness", ageRange: "Pregnancy support", sampleAge: 28,
     dashTitle: "🌸 Maternal Wellness", dashEmoji: "🤰", focus: "Prenatal yoga · Exercise · Food nutrition",
-    levels: ["Gentle", "Beginner"], sports: ["Prenatal Yoga", "Walking", "Breathing Exercises", "Gentle Mobility", "Food Nutrition"]
+    levels: ["Gentle", "Beginner"], sports: ["Prenatal Yoga", "Walking", "Breathing Exercises", "Gentle Mobility", "Food Nutrition", "Swimming", "Stretching"]
   },
   {
     key: "specially-abled", title: "♿ Specially Abled", ageRange: "Adaptive training", sampleAge: 30,
     dashTitle: "💪 Adaptive Performance", dashEmoji: "♿", focus: "Accessible sport · Strength · Confidence",
-    levels: ["Adaptive", "Beginner"], sports: ["Adaptive Cricket", "Chair Yoga", "Light Strength Training"]
+    levels: ["Adaptive", "Beginner"], sports: ["Adaptive Cricket", "Chair Yoga", "Light Strength Training", "Wheelchair Basketball", "Adaptive Swimming", "Seated Badminton"]
   }
 ];
  
@@ -730,7 +749,11 @@ const SPORTS_DATABASE = [
   { name: "Gentle Mobility", icon: "🌸", note: "Easy joint circles and light stretching.", duration: 10 },
   { name: "Food Nutrition", icon: "🥗", note: "Simple nutrition guidance for maternal wellness.", duration: 5 },
   { name: "Adaptive Cricket", icon: "🏏", note: "Accessible cricket drills with adaptable equipment.", duration: 15 },
-  { name: "Chair Yoga", icon: "🪑", note: "Supported movement and breathing from a chair.", duration: 10 }
+  { name: "Chair Yoga", icon: "🪑", note: "Supported movement and breathing from a chair.", duration: 10 },
+  { name: "Kids Cycling", icon: "🚲", note: "Short, supervised rides on flat, safe ground.", duration: 12 },
+  { name: "Wheelchair Basketball", icon: "♿🏀", note: "Full-court wheelchair basketball drills and play.", duration: 20 },
+  { name: "Adaptive Swimming", icon: "🏊", note: "Supported swimming with adaptive aids as needed.", duration: 18 },
+  { name: "Seated Badminton", icon: "🏸", note: "Badminton rallies played from a seated or wheelchair position.", duration: 15 }
 ];
  
 function sportInfo(name) {
@@ -739,7 +762,8 @@ function sportInfo(name) {
 
 function getSportDuration(name) {
   const sport = sportInfo(name);
-  return Number.isFinite(sport.duration) ? sport.duration : 10;
+  const base = Number.isFinite(sport.duration) ? sport.duration : 10;
+  return base + 5; // longer sessions than the base sport duration
 }
  
 // --- APP STATE ---
@@ -755,6 +779,12 @@ let userProfile = {
 let previewKey = null;
 let asanas = [];
 let current = 0;
+let selectedTimePeriod = null; // null = follow the clock automatically
+
+// --- FULL 30-DAY PROGRAMME STATE (per category) ---
+let programDaySelection = {}; // { categoryKey: dayNumber }
+let programProgress = {};     // { categoryKey: Set(completedDayNumbers) }
+let programTab = "train";
  
 // --- PREGNANCY TRAINING SESSION STATE ---
 let trainingSession = null;   // { activity, startTime }
@@ -775,6 +805,102 @@ function getAgeCategoryData(age, pregnancy) {
 function groupByKey(key) {
   return AGE_GROUPS_DEFINITIONS.find(g => g.key === key);
 }
+
+// --- FULL 30-DAY PROGRAMME ---
+function buildProgramDays(group) {
+  const sports = group.sports;
+  const days = [];
+  for (let d = 1; d <= 30; d++) {
+    const sport = sportInfo(sports[(d - 1) % sports.length]);
+    days.push({
+      day: d,
+      sportName: sport.name,
+      icon: sport.icon,
+      train: `Today's focus: ${sport.name}. ${sport.note} Move at a pace that suits your level today.`,
+      learn: `${sport.name} basics: ${sport.note} Knowing the why behind the movement helps the technique stick.`,
+      testFocus: `${sport.name} form and control`
+    });
+  }
+  return days;
+}
+
+function programState(key) {
+  if (!programProgress[key]) programProgress[key] = new Set();
+  return programProgress[key];
+}
+
+function getProgramDay(key) {
+  return programDaySelection[key] || 1;
+}
+
+function setProgramDay(key, day) {
+  programDaySelection[key] = day;
+  programTab = "train";
+  showAgeGroupSports(key, true);
+}
+
+function setProgramTab(tab) {
+  programTab = tab;
+  if (previewKey) showAgeGroupSports(previewKey, true);
+}
+
+function markProgramDayDone(key) {
+  const st = programState(key);
+  const day = getProgramDay(key);
+  st.add(day);
+  showToast(st.size >= 30 ? "Full 30-day programme complete! 🏅" : "Day marked complete");
+  bumpGlobalStreakIfNeeded();
+  showAgeGroupSports(key, true);
+}
+
+function bumpGlobalStreakIfNeeded() {
+  updateStreakUI();
+}
+
+function renderProgramPanel(group) {
+  const key = group.key;
+  const days = buildProgramDays(group);
+  const state = programState(key);
+  const selDay = getProgramDay(key);
+  const dayData = days[selDay - 1];
+  const doneCount = state.size;
+
+  const grid = days.map(d => {
+    const done = state.has(d.day);
+    return `<div class="day-cell ${done ? 'done' : ''} ${d.day === selDay ? 'selected' : ''}" onclick="setProgramDay('${key}', ${d.day})">${done ? '✓' : d.day}</div>`;
+  }).join("");
+
+  let tabContent;
+  if (programTab === "learn") {
+    tabContent = `<div class="lesson"><strong>${dayData.sportName} basics</strong><p>${dayData.learn}</p></div>`;
+  } else if (programTab === "test") {
+    tabContent = `<div class="lesson"><strong>Day ${dayData.day} test</strong><p class="muted">Focus: ${dayData.testFocus}</p>
+      <div class="camera-box"><span class="camera-icon">📷</span><b>Camera posture check</b>
+      <p class="muted" style="color:#cfd8d4">Camera access can be connected here to detect form and alignment.</p>
+      <button class="btn btn-orange" onclick="startCameraTest()">Start camera test</button></div></div>`;
+  } else {
+    tabContent = `<div class="lesson"><strong>Day ${dayData.day}: ${dayData.sportName}</strong><p>${dayData.train}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="btn btn-orange" onclick="startFiveMinuteTraining('${dayData.sportName.replace(/'/g, "\\'")}')">Start today's session</button>
+        <button class="btn btn-ghost" onclick="markProgramDayDone('${key}')">${state.has(dayData.day) ? '✓ Marked complete' : 'Mark day complete'}</button>
+      </div></div>`;
+  }
+
+  return `
+    <div class="program-panel">
+      <div class="eyebrow">FULL 30-DAY PROGRAMME</div>
+      <h3 style="margin-top:6px">${dayData.icon} ${group.title.replace(/^\S+\s/, '')} programme</h3>
+      <p class="muted">${doneCount} of 30 days complete${doneCount >= 30 ? ' — programme complete! 🎉' : ''}</p>
+      <div class="streak-grid" style="margin-top:14px">${grid}</div>
+      <div class="program-tabs">
+        <button class="${programTab === 'train' ? 'active' : ''}" onclick="setProgramTab('train')">Train</button>
+        <button class="${programTab === 'learn' ? 'active' : ''}" onclick="setProgramTab('learn')">Learn</button>
+        <button class="${programTab === 'test' ? 'active' : ''}" onclick="setProgramTab('test')">Test</button>
+      </div>
+      <div id="programContent">${tabContent}</div>
+    </div>
+  `;
+}
  
 // --- INITIALIZATION ---
 document.addEventListener("DOMContentLoaded", () => {
@@ -786,6 +912,7 @@ document.addEventListener("DOMContentLoaded", () => {
   animateStats();
   applyUserProfile();
   renderAgeGroupsSection();
+  renderTimeSports();
 });
 
 function login(event) {
@@ -829,14 +956,13 @@ function renderAgeGroupsSection() {
         <div class="tap-hint">👆 Tap to open this programme</div>
       </div>
       <button class="btn ${isCurrentActive ? 'btn-orange' : 'btn-ghost'}" style="width:100%;margin-top:14px" data-switch="${group.key}">
-        ${isCurrentActive ? 'Your current category' : (group.key === 'adults' || group.key === 'pregnant' ? 'Open programme' : 'Coming soon')}
+        ${isCurrentActive ? 'Your current category' : 'Open programme'}
       </button>
     `;
  
     card.querySelector("[data-switch]").onclick = (e) => {
       e.stopPropagation();
-      if (group.key === "adults" || group.key === "pregnant") setAgeFromCategory(group.sampleAge, group.key);
-      else showToast(`${group.title} programme is coming soon`);
+      setAgeFromCategory(group.sampleAge, group.key);
     };
  
     container.appendChild(card);
@@ -845,10 +971,9 @@ function renderAgeGroupsSection() {
   const homeContainer = document.getElementById("homeCategoryGrid");
   if (homeContainer) {
     homeContainer.innerHTML = AGE_GROUPS_DEFINITIONS.map(group => {
-      const ready = group.key === "adults" || group.key === "pregnant";
-      return `<div class="age-card category-card ${ready ? "" : "inactive"}" onclick="${ready ? `page('age-groups'); showAgeGroupSports('${group.key}')` : `showToast('${group.title} programme is coming soon')`}">
-        <div><span class="status">${ready ? "AVAILABLE NOW" : "COMING SOON"}</span><h2 style="margin:10px 0 8px">${group.title}</h2><p class="muted">${group.focus}</p></div>
-        <button class="btn ${ready ? "btn-orange" : "btn-ghost"}" style="width:100%;margin-top:14px">${ready ? "Open programme" : "Preview path"}</button>
+      return `<div class="age-card category-card" onclick="page('age-groups'); showAgeGroupSports('${group.key}')">
+        <div><span class="status">AVAILABLE NOW</span><h2 style="margin:10px 0 8px">${group.title}</h2><p class="muted">${group.focus}</p></div>
+        <button class="btn btn-orange" style="width:100%;margin-top:14px">Open programme</button>
       </div>`;
     }).join("");
   }
@@ -860,11 +985,6 @@ function renderAgeGroupsSection() {
 function showAgeGroupSports(key, silent) {
   const group = groupByKey(key);
   if (!group) return;
-
-  if (group.key !== "adults" && group.key !== "pregnant") {
-    showToast(`${group.title} programme is coming soon`);
-    return;
-  }
  
   const wasOpen = (previewKey === key);
   previewKey = key;
@@ -872,8 +992,10 @@ function showAgeGroupSports(key, silent) {
   const panel = document.getElementById("agePreview");
   const isPregnancyGroup = (group.key === "pregnant");
   const isCurrentActive = (getAgeCategoryData(userProfile.age).key === group.key);
-  const defaultTrainingButton = group.sports[0];
+  const defaultTrainingButton = orderSportsForTime(group.sports)[0];
   const defaultTrainingMinutes = getSportDuration(defaultTrainingButton);
+  const timeProgramNow = getTimeProgram();
+  const timedSports = orderSportsForTime(group.sports);
  
   panel.innerHTML = `
     <div class="preview-panel">
@@ -895,17 +1017,19 @@ function showAgeGroupSports(key, silent) {
         </div>
       </div>
  
-      ${isPregnancyGroup ? `<div class="streak-strip"><strong>30-day wellness follow-up</strong><span>•</span><span>Days 1–4 active in this MVP</span><span class="chip chip-orange">Day 1</span></div>` : ""}
-
+      <div class="section-title" style="margin-top:22px">
+        <h3>Activities</h3>
+        <span class="muted">${timeProgramNow.icon} Ordered for ${timeProgramNow.label.toLowerCase()} (${timeProgramNow.range})</span>
+      </div>
       <div class="preview-sports">
-        ${group.sports.map(s => {
+        ${timedSports.map(s => {
           const item = sportInfo(s);
           return `
             <div class="mini-sport">
               <div class="ic">${item.icon}</div>
               <h4>${item.name}</h4>
               <p class="muted" style="font-size:.82rem">${item.note}</p>
-              <button onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for 5 min</button>
+              <button onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for ${getSportDuration(item.name)} min</button>
             </div>
           `;
         }).join("")}
@@ -922,25 +1046,12 @@ function showAgeGroupSports(key, silent) {
           <div class="eyebrow" id="liveTimer">00:00</div>
           <button class="btn btn-orange" style="margin-top:12px" onclick="endTrainingSession()">End session</button>
         ` : `
-          <p class="muted">Choose an activity above for a focused training session.</p>
-          <button class="btn btn-orange" style="margin-top:6px" onclick="startFiveMinuteTraining('${defaultTrainingButton.replace(/'/g, "\\'")}', ${defaultTrainingMinutes})">Start ${defaultTrainingMinutes}-minute training</button>
+          <p class="muted">Choose an activity above, or start today's time-matched pick.</p>
+          <button class="btn btn-orange" style="margin-top:6px" onclick="startFiveMinuteTraining('${defaultTrainingButton.replace(/'/g, "\\'")}', ${defaultTrainingMinutes})">${timeProgramNow.icon} Start ${defaultTrainingButton} (${defaultTrainingMinutes} min)</button>
         `}
       </div>
 
-      ${group.key === "adults" ? `
-        <div class="program-panel">
-          <div class="eyebrow">FEATURED SPORT PROGRAMME</div>
-          <h3 style="margin-top:6px">🏏 Cricket: Half-spin bowling</h3>
-          <p class="muted">Build one useful skill over a focused four-day learning streak.</p>
-          <div class="streak-strip"><strong>30-day streak</strong><span>•</span><span>Days 1–4 active in this MVP</span><span class="chip chip-orange">Day 1</span></div>
-          <div class="program-tabs">
-            <button class="active" data-program-tab="train" onclick="showProgramTab('train')">Train</button>
-            <button data-program-tab="learn" onclick="showProgramTab('learn')">Learn</button>
-            <button data-program-tab="test" onclick="showProgramTab('test')">Test</button>
-          </div>
-          <div id="programContent"></div>
-        </div>
-      ` : ""}
+      ${renderProgramPanel(group)}
 
       ${sessionLog.length ? `
         <div style="margin-top:16px">
@@ -963,7 +1074,6 @@ function showAgeGroupSports(key, silent) {
     </div>
   `;
  
-  if (group.key === "adults") showProgramTab("train");
   if (trainingSession) startLiveTimer();
  
   const cards = document.querySelectorAll(".age-card");
@@ -1037,7 +1147,9 @@ function startFiveMinuteTraining(activity, durationMinutes = null){
     return;
   }
 
-  const chosenDuration = 5;
+  const chosenDuration = Number.isFinite(durationMinutes) && durationMinutes > 0
+    ? durationMinutes
+    : getSportDuration(activity);
   trainingSession = { activity, notes: "", startTime: Date.now(), durationSeconds: chosenDuration * 60 };
   showToast(`${chosenDuration}-minute training started: ${activity}`);
   startLiveTimer();
@@ -1139,18 +1251,6 @@ function endTrainingSession(completed = false){
   if (previewKey === "pregnant" || previewKey === "adults") showAgeGroupSports(previewKey, true);
 }
 
-function showProgramTab(tab) {
-  const content = document.getElementById("programContent");
-  if (!content) return;
-  document.querySelectorAll("[data-program-tab]").forEach(button => button.classList.toggle("active", button.dataset.programTab === tab));
-  const lessons = {
-    train: `<div class="lesson"><strong>Day 1 of 4: Set the base</strong><p>Use a short run-up, keep your front shoulder pointed at the target and release with a relaxed wrist.</p><button class="btn btn-orange" onclick="startFiveMinuteTraining('Cricket - half-spin training')">Train for 5 min</button></div>`,
-    learn: `<div class="lesson"><strong>What is a half-spin?</strong><p>A half-spin is a controlled bowling variation where the fingers turn across the ball to change its direction after pitching.</p><ul><li>Keep the action smooth, not forced.</li><li>Stay balanced through release.</li><li>Follow the rules of your local cricket format.</li></ul></div>`,
-    test: `<div class="lesson"><strong>Day 4 practical test</strong><p>Record five deliveries and check your release, balance and follow-through.</p><div class="camera-box"><span class="camera-icon">📷</span><b>Camera posture check</b><p class="muted" style="color:#cfd8d4">Camera access can be connected here to detect balance and shoulder alignment.</p><button class="btn btn-orange" onclick="startCameraTest()">Start camera test</button></div></div>`
-  };
-  content.innerHTML = lessons[tab] || lessons.train;
-}
-
 function startCameraTest() {
   showToast("Camera test ready: posture tracking will begin here");
 }
@@ -1201,7 +1301,7 @@ function applyUserProfile() {
       <h3 style="margin:10px 0 6px">${alcLabel}${item.name}</h3>
       <p class="muted">${item.note}</p>
       <span class="chip">${cat.ageRange}</span>
-      <button class="btn btn-orange" style="width:100%;margin-top:14px" onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for 5 min</button>
+      <button class="btn btn-orange" style="width:100%;margin-top:14px" onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for ${getSportDuration(item.name)} min</button>
     `;
     dashRecContainer.appendChild(div);
   });
@@ -1227,13 +1327,14 @@ function applyUserProfile() {
         <p class="muted">${item.note}</p>
         <div style="margin-top:10px">${cat.levels.map(l => `<span class="chip">${l}</span>`).join(" ")}</div>
       </div>
-      <button onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for 5 min</button>
+      <button onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train for ${getSportDuration(item.name)} min</button>
     `;
     sportsGrid.appendChild(card);
   });
  
   renderChallenges(activeSportsList);
   populateModalDropdowns(activeSportsList);
+  renderTimeSports();
 }
  
 // --- CHALLENGES ---
@@ -1533,24 +1634,69 @@ async function sendChallenge(){
 }
 
 const TIME_PROGRAMS = {
-  morning: { label: "Morning movement", range: "06:00–11:59", sports: ["Yoga", "Prenatal Yoga", "Gentle Yoga", "Walking", "Running", "Gentle Mobility", "Breathing Exercises"] },
-  afternoon: { label: "Peak training", range: "12:00–16:59", sports: ["Cricket", "Football", "Gym / Strength Training", "Strength Training", "Adaptive Cricket", "Swimming"] },
-  evening: { label: "Evening flow", range: "17:00–21:59", sports: ["Badminton", "Running", "Yoga", "Chair Yoga", "Walking", "Gentle Mobility"] },
-  night: { label: "Recovery time", range: "22:00–05:59", sports: ["Breathing Exercises", "Yoga", "Prenatal Yoga", "Gentle Yoga", "Stretching"] }
+  morning: { key:"morning", label: "Morning movement", icon:"🌅", range: "06:00–11:59", startHour:6, endHour:12, sports: ["Yoga", "Prenatal Yoga", "Gentle Yoga", "Walking", "Running", "Gentle Mobility", "Breathing Exercises"] },
+  afternoon: { key:"afternoon", label: "Peak training", icon:"☀️", range: "12:00–16:59", startHour:12, endHour:17, sports: ["Cricket", "Football", "Gym / Strength Training", "Strength Training", "Adaptive Cricket", "Swimming"] },
+  evening: { key:"evening", label: "Evening flow", icon:"🌇", range: "17:00–21:59", startHour:17, endHour:22, sports: ["Badminton", "Running", "Yoga", "Chair Yoga", "Walking", "Gentle Mobility"] },
+  night: { key:"night", label: "Recovery time", icon:"🌙", range: "22:00–05:59", startHour:22, endHour:6, sports: ["Breathing Exercises", "Yoga", "Prenatal Yoga", "Gentle Yoga", "Stretching"] }
 };
+const TIME_PROGRAM_ORDER = ["morning", "afternoon", "evening", "night"];
+
+function getCurrentTimePeriodKey(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 6 && hour < 12) return "morning";
+  if (hour >= 12 && hour < 17) return "afternoon";
+  if (hour >= 17 && hour < 22) return "evening";
+  return "night";
+}
 
 function getTimeProgram(date = new Date()) {
-  const hour = date.getHours();
-  if (hour >= 6 && hour < 12) return TIME_PROGRAMS.morning;
-  if (hour >= 12 && hour < 17) return TIME_PROGRAMS.afternoon;
-  if (hour >= 17 && hour < 22) return TIME_PROGRAMS.evening;
-  return TIME_PROGRAMS.night;
+  return TIME_PROGRAMS[getCurrentTimePeriodKey(date)];
 }
 
 function orderSportsForTime(sports) {
   const timeProgram = getTimeProgram();
   const priority = new Map(timeProgram.sports.map((sport, index) => [sport, index]));
   return [...sports].sort((a, b) => (priority.get(a) ?? 999) - (priority.get(b) ?? 999));
+}
+
+// --- TIME-OF-DAY SPORTS SECTION (dashboard) ---
+function renderTimeSports() {
+  const tabsEl = document.getElementById("timeTabs");
+  const gridEl = document.getElementById("timeSportsGrid");
+  if (!tabsEl || !gridEl) return;
+
+  const nowKey = getCurrentTimePeriodKey();
+  const activeKey = selectedTimePeriod || nowKey;
+  const activeProgram = TIME_PROGRAMS[activeKey];
+
+  tabsEl.innerHTML = TIME_PROGRAM_ORDER.map(key => {
+    const p = TIME_PROGRAMS[key];
+    return `<button class="time-tab ${key === activeKey ? "active" : ""}" onclick="selectTimePeriod('${key}')">
+      ${p.icon} ${p.label} <span class="tt-range">${p.range}</span>
+    </button>`;
+  }).join("");
+
+  document.getElementById("timeNowBadge").textContent = `⏱️ Now: ${TIME_PROGRAMS[nowKey].label}`;
+  document.getElementById("timeRangeLabel").textContent = activeKey === nowKey ? "Showing sports for right now" : `Previewing ${activeProgram.label.toLowerCase()} (${activeProgram.range})`;
+
+  gridEl.innerHTML = activeProgram.sports.map(sportName => {
+    const item = sportInfo(sportName);
+    return `
+      <div class="card">
+        <div style="font-size:32px;line-height:1">${item.icon}</div>
+        <h3 style="margin:10px 0 6px">${item.name}</h3>
+        <p class="muted">${item.note}</p>
+        <span class="chip">${getSportDuration(item.name)} min</span>
+        <button class="btn btn-orange" style="width:100%;margin-top:14px" onclick="startFiveMinuteTraining('${item.name.replace(/'/g, "\\'")}')">Train now</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectTimePeriod(key) {
+  const nowKey = getCurrentTimePeriodKey();
+  selectedTimePeriod = (key === nowKey) ? null : key;
+  renderTimeSports();
 }
  
 function showToast(message){
@@ -1570,4 +1716,3 @@ document.addEventListener("keydown", e => {
 </script>
 </body>
 </html>
- 
