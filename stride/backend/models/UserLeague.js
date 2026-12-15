@@ -11,23 +11,27 @@ const userLeagueSchema = new mongoose.Schema(
 
         currentTier: {
             type: Number,
-            default: 1
+            default: 1,
+            min: 1,
+            max: 10
         },
 
         weeklyXp: {
             type: Number,
-            default: 0
+            default: 0,
+            min: 0
         },
 
         currentGroupId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "LeaderboardGroup",
             default: null
-        },
-
-        updatedAt: {
-            type: Date,
-            default: Date.now
+        }
+    },
+    {
+        timestamps: {
+            createdAt: false,
+            updatedAt: true
         }
     }
 );
