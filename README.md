@@ -35,8 +35,9 @@ project/
 
 ```bash
 cd stride/backend
+cp -n .env.example .env
 npm install
-node server.js
+npm start
 ```
 
-Configure the required environment variables in `stride/backend/.env` before starting the server.
+Set the MongoDB URI, JWT secret, and Gemini API key in `stride/backend/.env` before starting the server. Use `npm run dev` for automatic restarts during development.
