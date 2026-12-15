@@ -1,1 +1,1 @@
-module.exports = require("../notification api.js");
+module.exports = require("../notification-api.js");

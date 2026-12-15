@@ -1,1 +1,1 @@
-module.exports = require("../challenge api.js");
+module.exports = require("../challenge-api.js");

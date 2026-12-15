@@ -1,1 +1,1 @@
-module.exports = require("../friends api.js");
+module.exports = require("../friends-api.js");

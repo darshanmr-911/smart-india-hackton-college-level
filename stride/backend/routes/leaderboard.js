@@ -1,1 +1,1 @@
-module.exports = require("../leaderboard api.js");
+module.exports = require("../leaderboard-api.js");

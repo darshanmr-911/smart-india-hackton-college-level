@@ -53,7 +53,7 @@ app.use("/api/friends", require("./routes/friends"));
 app.use("/api/challenges", require("./routes/challenges"));
 app.use("/api/events", require("./routes/events"));
 app.use("/api/notifications", require("./routes/notifications"));
-app.use("/api/ai", require("./ai api"));
+app.use("/api/ai", require("./ai-api"));
 
 // ======================================
 // HOME
